@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>HotelConcierge Pro | Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" data-page="dashboard"><span class="brand-mark">H</span><span>Hotel<span class="brand-gold">Concierge</span><small>PRO MANAGEMENT</small></span></a>
+      <div class="nav-label">Workspace</div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-page="dashboard"><span>◫</span> Overview</button>
+        <button class="nav-item" data-page="bookings"><span>▤</span> Bookings <b class="nav-count" id="booking-count">0</b></button>
+        <button class="nav-item" data-page="rooms"><span>▦</span> Rooms</button>
+        <button class="nav-item" data-page="guests"><span>♙</span> Guests</button>
+        <button class="nav-item" data-page="chats"><span>◉</span> WhatsApp Chats <i class="live-dot"></i></button>
+      </nav>
+      <div class="nav-label second-label">Manage</div>
+      <nav class="main-nav">
+        <button class="nav-item" data-page="settings"><span>⚙</span> Settings</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><span class="help-icon">✦</span><strong>Need a hand?</strong><p>Our support team is here to help you.</p><button id="support-button">Contact support <span>↗</span></button></div>
+        <div class="profile"><div class="avatar admin-avatar">AM</div><div><strong>Amara Mensah</strong><small>Hotel Administrator</small></div><button class="profile-more" aria-label="Profile options">···</button></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobile-menu" aria-label="Open menu">☰</button>
+        <div class="breadcrumb"><span>Workspace</span><b>/</b><strong id="page-title">Overview</strong></div>
+        <div class="topbar-actions">
+          <div class="today-pill"><span>◷</span><span id="today-label"></span></div>
+          <button class="icon-button notification-button" aria-label="Notifications">♧<i></i></button>
+          <div class="avatar top-avatar">AM</div>
+        </div>
+      </header>
+
+      <div class="page-wrap">
+        <section class="page-view active" id="page-dashboard">
+          <div class="welcome-row">
+            <div><div class="eyebrow"><span class="gold-line"></span> MONDAY, OCTOBER 21, 2024</div><h1>Good morning, Amara <span class="wave">✦</span></h1><p>Here’s what’s happening at your hotel today.</p></div>
+            <button class="primary-button" data-page="bookings">＋ <span>New booking</span></button>
+          </div>
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-top"><span>Total bookings today</span><span class="stat-icon gold-icon">▤</span></div><div class="stat-value" id="stat-bookings">—</div><div class="stat-foot"><span class="trend up">↗ 12.8%</span><span>vs. last week</span><div class="sparkline gold-spark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></article>
+            <article class="stat-card"><div class="stat-top"><span>Revenue today</span><span class="stat-icon green-icon">₦</span></div><div class="stat-value" id="stat-revenue">—</div><div class="stat-foot"><span class="trend up">↗ 8.2%</span><span>vs. last week</span><div class="sparkline green-spark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></article>
+            <article class="stat-card"><div class="stat-top"><span>Occupied rooms</span><span class="stat-icon blue-icon">▧</span></div><div class="stat-value" id="stat-occupied">—<small> / 48</small></div><div class="occupancy-track"><span id="occupancy-bar"></span></div><div class="stat-foot occupancy-foot"><span id="occupancy-label">—% occupancy</span><span>Today</span></div></article>
+            <article class="stat-card"><div class="stat-top"><span>Available rooms</span><span class="stat-icon purple-icon">⌂</span></div><div class="stat-value" id="stat-available">—</div><div class="stat-foot"><span class="neutral-dot"></span><span>Ready for check-in</span><div class="room-mini">▦ ▦ ▦</div></div></article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel bookings-panel">
+              <div class="panel-heading"><div><h2>Recent bookings</h2><p>Your latest guest reservations</p></div><button class="text-link" data-page="bookings">View all <span>→</span></button></div>
+              <div class="table-scroll"><table><thead><tr><th>GUEST</th><th>ROOM</th><th>CHECK-IN</th><th>STATUS</th><th></th></tr></thead><tbody id="recent-bookings"></tbody></table></div>
+            </section>
+            <section class="panel occupancy-panel">
+              <div class="panel-heading"><div><h2>Occupancy overview</h2><p>Room performance this week</p></div><button class="select-button">This week⌄</button></div>
+              <div class="chart-legend"><span><i class="legend-gold"></i> Occupied</span><span><i class="legend-muted"></i> Available</span></div>
+              <div class="chart" role="img" aria-label="Weekly occupancy bar chart">
+                <div class="y-labels"><span>100%</span><span>75%</span><span>50%</span><span>25%</span></div>
+                <div class="chart-area"><div class="chart-grid"><i></i><i></i><i></i><i></i></div><div class="bars">
+                  <div class="bar-set"><i class="bar occupied" style="height:60%"></i><i class="bar available" style="height:40%"></i><small>Mon</small></div>
+                  <div class="bar-set"><i class="bar occupied" style="height:75%"></i><i class="bar available" style="height:25%"></i><small>Tue</small></div>
+                  <div class="bar-set"><i class="bar occupied" style="height:56%"></i><i class="bar available" style="height:44%"></i><small>Wed</small></div>
+                  <div class="bar-set"><i class="bar occupied" style="height:82%"></i><i class="bar available" style="height:18%"></i><small>Thu</small></div>
+                  <div class="bar-set"><i class="bar occupied" style="height:68%"></i><i class="bar available" style="height:32%"></i><small>Fri</small></div>
+                  <div class="bar-set"><i class="bar occupied" style="height:91%"></i><i class="bar available" style="height:9%"></i><small>Sat</small></div>
+                  <div class="bar-set"><i class="bar occupied" style="height:72%"></i><i class="bar available" style="height:28%"></i><small>Sun</small></div>
+                </div></div>
+              </div>
+              <div class="chart-summary"><div><span class="summary-dot"></span><strong>76%</strong><small>Average occupancy</small></div><div><span class="summary-dot soft-dot"></span><strong>24%</strong><small>Available rooms</small></div></div>
+            </section>
+          </div>
+
+          <section class="panel rooms-panel">
+            <div class="panel-heading"><div><h2>Rooms & suites</h2><p>A look at your room collection</p></div><button class="text-link" data-page="rooms">Manage rooms <span>→</span></button></div>
+            <div class="room-grid" id="dashboard-rooms"></div>
+          </section>
+          <footer class="page-footer"><span>© 2024 HotelConcierge Pro</span><span>Crafted for exceptional hospitality <b>✦</b></span></footer>
+        </section>
+
+        <section class="page-view" id="page-bookings">
+          <div class="welcome-row section-welcome"><div><div class="eyebrow"><span class="gold-line"></span> RESERVATIONS</div><h1>Bookings</h1><p>Manage stays and reservation requests.</p></div><button class="primary-button" id="add-booking">＋ <span>New booking</span></button></div>
+          <section class="panel full-panel"><div class="panel-heading"><div><h2>All bookings</h2><p>Track every guest reservation</p></div><div class="panel-tools"><input class="search-input" id="booking-search" placeholder="⌕  Search bookings"><button class="select-button">All status⌄</button></div></div><div class="table-scroll"><table><thead><tr><th>GUEST</th><th>ROOM</th><th>CHECK-IN</th><th>CHECK-OUT</th><th>AMOUNT</th><th>STATUS</th></tr></thead><tbody id="all-bookings"></tbody></table></div></section>
+        </section>
+
+        <section class="page-view" id="page-rooms">
+          <div class="welcome-row section-welcome"><div><div class="eyebrow"><span class="gold-line"></span> ACCOMMODATION</div><h1>Rooms & suites</h1><p>Your spaces, thoughtfully managed.</p></div><button class="primary-button" id="add-room">＋ <span>Add room</span></button></div>
+          <div class="room-grid all-rooms-grid" id="all-rooms"></div>
+        </section>
+
+        <section class="page-view" id="page-guests">
+          <div class="welcome-row section-welcome"><div><div class="eyebrow"><span class="gold-line"></span> GUEST RELATIONS</div><h1>Guests</h1><p>Get to know the people who make your hotel special.</p></div></div>
+          <section class="panel full-panel"><div class="panel-heading"><div><h2>Guest directory</h2><p>Guests from your reservations</p></div><input class="search-input" id="guest-search" placeholder="⌕  Search guests"></div><div class="table-scroll"><table><thead><tr><th>GUEST</th><th>EMAIL</th><th>PHONE</th><th>COUNTRY</th><th>STAYS</th></tr></thead><tbody id="guest-list"></tbody></table></div></section>
+        </section>
+
+        <section class="page-view" id="page-chats">
+          <div class="welcome-row section-welcome"><div><div class="eyebrow"><span class="gold-line"></span> GUEST MESSAGING</div><h1>WhatsApp Chats</h1><p>Keep every conversation warm and personal.</p></div><span class="online-pill"><i></i> Concierge online</span></div>
+          <div class="chat-layout panel"><div class="chat-list"><div class="chat-list-head"><h2>Conversations</h2><button aria-label="New conversation">＋</button></div><input class="search-input chat-search" placeholder="⌕  Search messages"><div id="chat-threads"></div></div><div class="chat-empty"><div class="chat-empty-icon">◉</div><h2>Your conversations, all in one place</h2><p>Select a conversation to view guest messages.<br>New WhatsApp messages will appear here.</p><button class="outline-button" id="chat-settings">Manage WhatsApp settings</button></div></div>
+        </section>
+
+        <section class="page-view" id="page-settings">
+          <div class="welcome-row section-welcome"><div><div class="eyebrow"><span class="gold-line"></span> YOUR WORKSPACE</div><h1>Settings</h1><p>Make HotelConcierge Pro feel like your own.</p></div></div>
+          <div class="settings-grid"><section class="panel settings-card"><span class="settings-icon">⌂</span><h2>Hotel profile</h2><p>Update your property details and guest-facing information.</p><label>Hotel name<input value="The Grand Meridian"></label><label>Contact email<input value="hello@grandmeridian.com"></label><label>Default currency<select><option>NGN — Nigerian Naira</option><option>USD — US Dollar</option></select></label><button class="primary-button" id="save-settings">Save changes</button></section><section class="panel settings-card"><span class="settings-icon">◉</span><h2>WhatsApp concierge</h2><p>Connect your WhatsApp Business account to welcome guests automatically.</p><div class="connection-row"><span class="connection-indicator"></span><div><strong>Demo mode active</strong><small>Live integration is configured on your backend.</small></div></div><label>Webhook number<input value="+234 800 000 0000" readonly></label><button class="outline-button" id="settings-test">Send a test message</button></section></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
+
+const express = require('express');
+const { handleWebhook, verifyWebhook } = require('./whatsapp');
+const { verifyTransaction } = require('./paystack');
+const { updateBookingPayment } = require('./sheets');
+
+const app = express();
+const port = Number(process.env.PORT) || 3000;
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
+
+app.get('/', (_req, res) => {
+  res.type('text').send('Bot is Running');
+});
+
+app.get('/dashboard', (_req, res) => {
+  res.sendFile(path.join(__dirname, '..', 'frontend', 'index.html'));
+});
+
+app.use(express.static(path.join(__dirname, '..', 'frontend')));
+
+app.get('/health', (_req, res) => {
+  res.type('text').send('Bot is Running');
+});
+
+app.get('/webhook', verifyWebhook);
+
+app.post('/webhook', async (req, res) => {
+  res.sendStatus(200);
+  try {
+    await handleWebhook(req.body);
+  } catch (error) {
+    console.error('WhatsApp webhook processing failed:', error.message);
+  }
+});
+
+app.post('/payments/verify', async (req, res) => {
+  const reference = typeof req.body?.reference === 'string' ? req.body.reference.trim() : '';
+  if (!reference) {
+    return res.status(400).json({ error: 'A payment reference is required.' });
+  }
+
+  try {
+    const transaction = await verifyTransaction(reference);
+    if (transaction.status === 'success') {
+      await updateBookingPayment(transaction.reference, 'Paid');
+    }
+    return res.json({
+      status: transaction.status,
+      reference: transaction.reference,
+      amount: transaction.amount,
+      currency: transaction.currency
+    });
+  } catch (error) {
+    console.error('Payment verification failed:', error.message);
+    return res.status(error.statusCode || 502).json({ error: error.message });
+  }
+});
+
+app.listen(port, () => {
+  console.log(`HotelConcierge Pro is running on port ${port}`);
+});
