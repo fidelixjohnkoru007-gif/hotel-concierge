@@ -70,3 +70,4 @@ frontend/
   app.js
 render.yaml
 ```
+# hotel-concierge
