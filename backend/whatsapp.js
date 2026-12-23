@@ -9,7 +9,7 @@ const {
 } = require('./sheets');
 const { createPaymentLink } = require('./paystack');
 
-const menu = 'Welcome to HotelConcierge Pro! How may we help?\n\n1. Browse Rooms\n2. Make Reservation\n3. My Reservations\n4. Cancel';
+const menu = 'Welcome to Hotel Concierge! Type 1 to Book a room, 2 to Check rooms, 3 to Talk to staff';
 
 async function sendWhatsApp(to, message) {
   if (!process.env.WHATSAPP_TOKEN || !process.env.PHONE_NUMBER_ID) {
@@ -62,7 +62,7 @@ function extractMessages(payload) {
 
 function formatRooms(rooms) {
   if (!rooms.length) return 'No rooms are available right now. Please contact our team.';
-  return `Our rooms and nightly rates:\n${rooms.map((room, index) => `${index + 1}. ${room.name} — ₦${room.price.toLocaleString()}`).join('\n')}\n\nReply 2 to make a reservation.`;
+  return `Our rooms and nightly rates:\n${rooms.map((room, index) => `${index + 1}. ${room.name} — ₦${room.price.toLocaleString()}`).join('\n')}\n\nReply 1 to book a room.`;
 }
 
 async function handleMessage({ from, text }) {
@@ -86,19 +86,19 @@ async function handleMessage({ from, text }) {
 
   if (chat.step === 'menu') {
     if (normalized === '1') {
-      await sendWhatsApp(from, formatRooms(await getRooms()));
-    } else if (normalized === '2') {
       const rooms = await getRooms();
+      if (!rooms.length) {
+        await sendWhatsApp(from, formatRooms(rooms));
+        return;
+      }
       await updateChatStep(from, 'room', {});
       await sendWhatsApp(from, `Which room would you like?\n${rooms.map((room, index) => `${index + 1}. ${room.name} — ₦${room.price.toLocaleString()}`).join('\n')}\n\nReply with a room number or name.`);
+    } else if (normalized === '2') {
+      await sendWhatsApp(from, formatRooms(await getRooms()));
     } else if (normalized === '3') {
-      const bookings = await getBookingsByPhone(from);
-      const summary = bookings.length
-        ? bookings.map(booking => `${booking.id}: ${booking.room}, ${booking.checkIn} to ${booking.checkOut} — ${booking.status}`).join('\n')
-        : 'We could not find any reservations for this number.';
-      await sendWhatsApp(from, `${summary}\n\nSend Hi to return to the menu.`);
+      await sendWhatsApp(from, 'A human will attend to you');
     } else {
-      await sendWhatsApp(from, `Please reply with 1, 2, 3, or 4.\n\n${menu}`);
+      await sendWhatsApp(from, `Please reply with 1, 2, or 3.\n\n${menu}`);
     }
     return;
   }
