@@ -9,6 +9,13 @@ const { updateBookingPayment } = require('./sheets');
 const app = express();
 const port = Number(process.env.PORT) || 3000;
 
+app.use((req, _res, next) => {
+  if (req.method === 'POST' && req.path === '/webhook') {
+    console.log('Received POST /webhook request');
+  }
+  next();
+});
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 

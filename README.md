@@ -20,13 +20,13 @@ A luxury hotel admin dashboard plus a WhatsApp reservation concierge, Google She
 
 5. Open [http://localhost:3000/dashboard](http://localhost:3000/dashboard) for the admin dashboard. The root route and `/health` display `Bot is Running`.
 
-The frontend dashboard is usable without backend credentials. WhatsApp booking storage and payment links require the corresponding services to be configured.
+The frontend dashboard is usable without backend credentials. WhatsApp webhook replies require the Cloud API credentials described below.
 
 ## Configure integrations
 
 ### WhatsApp Cloud API
 
-- Set `WHATSAPP_TOKEN` to a WhatsApp Cloud API access token and `PHONE_NUMBER_ID` to the sending phone number ID.
+- Set `WHATSAPP_TOKEN` to a WhatsApp Cloud API access token and `WHATSAPP_PHONE_NUMBER_ID` to the sending phone number ID.
 - Configure the Meta webhook callback as `https://YOUR_PUBLIC_HOST/webhook`, subscribe to the `messages` webhook field, and use `VERIFY_TOKEN` (default `hotel123`) as its verification token.
 - For local webhook testing, expose port 3000 through a secure tunnel and use that public HTTPS URL in the Meta developer console.
 
