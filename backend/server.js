@@ -8,6 +8,7 @@ const { updateBookingPayment } = require('./sheets');
 
 const app = express();
 const port = Number(process.env.PORT) || 3000;
+const frontendDir = path.join(__dirname, '..', 'frontend');
 
 app.use((req, _res, next) => {
   if (req.method === 'POST' && req.path === '/webhook') {
@@ -24,10 +25,10 @@ app.get('/', (_req, res) => {
 });
 
 app.get('/dashboard', (_req, res) => {
-  res.sendFile(path.join(__dirname, '..', 'frontend', 'index.html'));
+  res.sendFile(path.join(frontendDir, 'index.html'));
 });
 
-app.use(express.static(path.join(__dirname, '..', 'frontend')));
+app.use(express.static(frontendDir));
 
 app.get('/health', (_req, res) => {
   res.type('text').send('Bot is Running');
@@ -65,6 +66,10 @@ app.post('/payments/verify', async (req, res) => {
     console.error('Payment verification failed:', error.message);
     return res.status(error.statusCode || 502).json({ error: error.message });
   }
+});
+
+app.get('*', (_req, res) => {
+  res.sendFile(path.join(frontendDir, 'index.html'));
 });
 
 app.listen(port, () => {
