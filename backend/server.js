@@ -2,7 +2,7 @@ const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const express = require('express');
-const { handleWebhook, verifyWebhook } = require('./whatsapp');
+const { handleWebhook, verifyWebhook, getHotelReply } = require('./whatsapp');
 const { verifyTransaction } = require('./paystack');
 const { updateBookingPayment } = require('./sheets');
 
@@ -73,6 +73,28 @@ app.post('/webhook', async (req, res) => {
     console.error('WhatsApp webhook processing failed:', error.message);
   }
   return res.sendStatus(200);
+});
+
+function escapeXml(value) {
+  return value.replace(/[<>&'"]/g, character => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&apos;'
+  })[character]);
+}
+
+app.post('/twilio-webhook', (req, res) => {
+  const from = typeof req.body?.From === 'string' ? req.body.From : '';
+  const body = typeof req.body?.Body === 'string' ? req.body.Body : '';
+  console.log('Twilio message', {
+    fromPresent: Boolean(from),
+    bodyLength: body.length
+  });
+  const reply = getHotelReply(body);
+  const twiml = `<?xml version="1.0" encoding="UTF-8"?><Response><Message>${escapeXml(reply)}</Message></Response>`;
+  return res.type('text/xml').send(twiml);
 });
 
 app.post('/payments/verify', async (req, res) => {

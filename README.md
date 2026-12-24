@@ -30,6 +30,10 @@ The frontend dashboard is usable without backend credentials. WhatsApp webhook r
 - Configure the Meta webhook callback as `https://YOUR_PUBLIC_HOST/webhook`, subscribe to the `messages` webhook field, and use `VERIFY_TOKEN` (default `hotel123`) as its verification token.
 - For local webhook testing, expose port 3000 through a secure tunnel and use that public HTTPS URL in the Meta developer console.
 
+### Twilio WhatsApp Sandbox
+
+- Set the Sandbox's incoming-message webhook URL to `https://YOUR_PUBLIC_HOST/twilio-webhook` with the HTTP method set to `POST`.
+
 ### Google Sheets
 
 - Create or select a Google spreadsheet and set its ID in `GOOGLE_SHEET_ID`.

@@ -1,5 +1,9 @@
 const menu = 'Welcome to Hotel Concierge! Type 1 to Book a room, 2 to Check rooms, 3 to Talk to staff';
 
+function getHotelReply(_message) {
+  return menu;
+}
+
 async function sendWhatsApp(to, message) {
   const token = process.env.WHATSAPP_TOKEN;
   const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
@@ -43,7 +47,7 @@ function extractMessages(payload) {
     for (const change of entry.changes || []) {
       for (const message of change.value?.messages || []) {
         if (message.from) {
-          messages.push({ from: message.from });
+          messages.push({ from: message.from, body: message.text?.body || '' });
         }
       }
     }
@@ -54,11 +58,11 @@ function extractMessages(payload) {
 async function handleWebhook(payload) {
   for (const message of extractMessages(payload)) {
     try {
-      await sendWhatsApp(message.from, menu);
+      await sendWhatsApp(message.from, getHotelReply(message.body));
     } catch (error) {
       console.error(`Could not process WhatsApp message from ${message.from}:`, error.message);
     }
   }
 }
 
-module.exports = { sendWhatsApp, verifyWebhook, handleWebhook };
+module.exports = { sendWhatsApp, verifyWebhook, handleWebhook, getHotelReply };
