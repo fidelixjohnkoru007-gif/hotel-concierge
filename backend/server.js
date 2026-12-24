@@ -10,13 +10,6 @@ const app = express();
 const port = Number(process.env.PORT) || 3000;
 const frontendDir = path.join(__dirname, '..', 'frontend');
 
-app.use((req, _res, next) => {
-  if (req.method === 'POST' && req.path === '/webhook') {
-    console.log('Received POST /webhook request');
-  }
-  next();
-});
-
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
@@ -36,13 +29,32 @@ app.get('/health', (_req, res) => {
 
 app.get('/webhook', verifyWebhook);
 
+function summarizeWebhookPayload(payload) {
+  const entries = Array.isArray(payload?.entry) ? payload.entry : [];
+  const changes = entries.flatMap(entry => (
+    Array.isArray(entry?.changes) ? entry.changes : []
+  ));
+  return {
+    isWhatsAppBusinessAccount: payload?.object === 'whatsapp_business_account',
+    entryCount: entries.length,
+    changeCount: changes.length,
+    messageCount: changes.reduce((count, change) => (
+      count + (Array.isArray(change?.value?.messages) ? change.value.messages.length : 0)
+    ), 0),
+    statusCount: changes.reduce((count, change) => (
+      count + (Array.isArray(change?.value?.statuses) ? change.value.statuses.length : 0)
+    ), 0)
+  };
+}
+
 app.post('/webhook', async (req, res) => {
-  res.sendStatus(200);
+  console.log('Received POST /webhook', JSON.stringify(summarizeWebhookPayload(req.body)));
   try {
     await handleWebhook(req.body);
   } catch (error) {
     console.error('WhatsApp webhook processing failed:', error.message);
   }
+  return res.sendStatus(200);
 });
 
 app.post('/payments/verify', async (req, res) => {
