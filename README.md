@@ -18,7 +18,7 @@ A luxury hotel admin dashboard plus a WhatsApp reservation concierge, Google She
    npm start
    ```
 
-5. Open [http://localhost:3000/dashboard](http://localhost:3000/dashboard) for the admin dashboard. The root route and `/health` display `Bot is Running`.
+5. Open [http://localhost:3000/dashboard](http://localhost:3000/dashboard) for the admin dashboard. The root route and `/health` display `Bot is Running`; the public privacy policy is available at `/privacy`.
 
 The frontend dashboard is usable without backend credentials. WhatsApp webhook replies require the Cloud API credentials described below.
 

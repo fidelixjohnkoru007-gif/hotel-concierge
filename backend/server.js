@@ -27,6 +27,24 @@ app.get('/health', (_req, res) => {
   res.type('text').send('Bot is Running');
 });
 
+app.get('/privacy', (_req, res) => {
+  res.type('html').send(`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy | HotelConcierge AI</title>
+</head>
+<body>
+  <main>
+    <h1>HotelConcierge AI Privacy Policy</h1>
+    <p>We collect your WhatsApp phone number and message content only to provide hotel concierge replies. We do not sell this data.</p>
+    <p>To request deletion of your data, contact <a href="mailto:support@hotelconcierge.pro">support@hotelconcierge.pro</a>.</p>
+  </main>
+</body>
+</html>`);
+});
+
 app.get('/webhook', verifyWebhook);
 
 function summarizeWebhookPayload(payload) {
